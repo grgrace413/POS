@@ -247,15 +247,26 @@ export async function initDatabase() {
       ON CONFLICT (username) DO NOTHING;
     `);
 
+    // Ensure default categories exist
+    const defaultCats = ['General', 'Caballeros', 'Damas', 'Hogar'];
+    for (const c of defaultCats) {
+      await client.query(
+        `INSERT INTO categories (name) VALUES ($1) ON CONFLICT (name) DO NOTHING`,
+        [c]
+      );
+    }
+
     await client.query('COMMIT');
 
-    // Auto seed if database is empty
-    const { rows } = await client.query('SELECT COUNT(*) as count FROM products');
-    if (parseInt(rows[0].count, 10) === 0) {
-      console.log('Database empty, seeding initial Costa Rica ERP data...');
-      await seedDatabase(client);
+    // Seed sample demo data only if explicitly requested via environment variable
+    if (process.env.SEED_SAMPLE_DATA === 'true') {
+      const { rows } = await client.query('SELECT COUNT(*) as count FROM products');
+      if (parseInt(rows[0].count, 10) === 0) {
+        console.log('SEED_SAMPLE_DATA is enabled. Seeding demo products, sales, and contacts...');
+        await seedDatabase(client);
+      }
     } else {
-      console.log(`PostgreSQL database initialized (${rows[0].count} products found).`);
+      console.log('Production mode: Database ready and clean (only Admin user and basic categories initialized).');
     }
   } catch (err) {
     await client.query('ROLLBACK');
