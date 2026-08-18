@@ -1,0 +1,6 @@
+{
+  "name": "PIRINITA",
+  "description": "Sistema integral PIRINITA con control de inventario, ventas de contado y crédito, cuentas por cobrar/pagar, clientes, proveedores y análisis financiero.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
